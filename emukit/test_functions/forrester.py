@@ -12,7 +12,7 @@ from emukit.core.loop.user_function import MultiSourceFunctionWrapper
 
 
 def multi_fidelity_forrester_function(high_fidelity_noise_std_deviation=0, low_fidelity_noise_std_deviation=0):
-    """
+    r"""
     Two-level multi-fidelity forrester function where the high fidelity is given by:
 
     .. math::
@@ -40,7 +40,7 @@ def multi_fidelity_forrester_function(high_fidelity_noise_std_deviation=0, low_f
 
 
 def forrester_function(noise_standard_deviation=0):
-    """
+    r"""
     Forrester function
 
     .. math::

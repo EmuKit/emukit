@@ -18,6 +18,7 @@ You can install optional dependency groups via setuptools extras. Each group ena
 - ``dev``: Convenience meta extra installing all of the above.
 
 .. code-block:: bash
+
     # Bayesian neural network & Profet examples
     pip install emukit[bnn]
 
@@ -32,7 +33,7 @@ You can install optional dependency groups via setuptools extras. Each group ena
 
     # Everything (core + bnn + sklearn + docs + tests)
     pip install emukit[dev]
- 
+
 Installation from sources
 
 

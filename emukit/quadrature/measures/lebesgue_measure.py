@@ -88,7 +88,7 @@ class LebesgueMeasure(IntegrationMeasure):
 
     @classmethod
     def from_bounds(cls, bounds: BoundsType, normalized: bool = False):
-        """Creates and instance of this class from integration bounds.
+        r"""Creates and instance of this class from integration bounds.
 
         .. seealso::
             * :class:`emukit.quadrature.measures.BoxDomain`

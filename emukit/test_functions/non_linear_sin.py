@@ -12,7 +12,7 @@ from emukit.core.loop.user_function import MultiSourceFunctionWrapper
 
 
 def multi_fidelity_non_linear_sin(high_fidelity_noise_std_deviation=0, low_fidelity_noise_std_deviation=0):
-    """
+    r"""
     Two level non-linear sin function where high fidelity is given by:
 
     .. math::

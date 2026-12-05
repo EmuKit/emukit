@@ -38,6 +38,7 @@ class ProbabilityOfFeasibility(Acquisition):
     def evaluate(self, x: np.ndarray) -> np.ndarray:
         """
         Computes the probability of of satisfying the constraint C<0.
+
         :param x: points where the acquisition is evaluated, shape (number of points, number of dimensions).
         :return: numpy array with the probability of satisfying the constraint at the points x.
         """
@@ -51,9 +52,10 @@ class ProbabilityOfFeasibility(Acquisition):
     def evaluate_with_gradients(self, x: np.ndarray) -> Tuple:
         """
         Computes the  probability of of satisfying the constraint C<0.
+
         :param x: points where the acquisition is evaluated, shape (number of points, number of dimensions).
         :return: tuple of numpy arrays with the probability of satisfying the constraint at the points x
-        and its gradient.
+                 and its gradient.
         """
         mean, variance = self.model.predict(x)
         standard_deviation = np.sqrt(variance)

@@ -15,7 +15,7 @@ from ...core.interfaces import IModel
 
 
 class LocalPenalization(Acquisition):
-    """
+    r"""
     Penalization function used in the local penalization method. It is the log of the following function:
 
     .. math::
