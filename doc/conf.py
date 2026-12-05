@@ -44,13 +44,6 @@ if os.path.exists('generated'):
 
 # -- Docs configuration -----------------------------------------------------
 
-# copy over examples folder for notebook docs
-EXAMPLES_SRC = "../notebooks"
-EXAMPLES_DST = "notebooks"
-if os.path.isdir(EXAMPLES_DST):
-    shutil.rmtree(EXAMPLES_DST)
-shutil.copytree(EXAMPLES_SRC, EXAMPLES_DST)
-
 # add necessary paths
 emukit_source = os.path.abspath('../emukit')
 sys.path.insert(0, emukit_source)
@@ -64,7 +57,7 @@ sys.path.insert(1, top_level)
 extensions = ['sphinx.ext.autodoc', 'sphinx.ext.doctest',
               'sphinx.ext.intersphinx', 'sphinx.ext.todo',
               'sphinx.ext.coverage', 'sphinx.ext.autosummary',
-              'sphinx.ext.napoleon', 'nbsphinx', 'sphinx.ext.mathjax',
+              'sphinx.ext.napoleon', 'sphinx.ext.mathjax',
               'sphinx.ext.ifconfig', 'sphinx_autodoc_typehints']
 
 # Add any paths that contain templates here, relative to this directory.
@@ -148,8 +141,4 @@ autosummary_generate = True
 # Example configuration for intersphinx: refer to the Python standard library.
 intersphinx_mapping = {'python': ('https://docs.python.org/3', None)}
 
-# -- nbsphinx extension --
-# Allow notebooks to have errors when generating docs
-nbsphinx_allow_errors = True
-nbsphinx_execute = 'never'
 
