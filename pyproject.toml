@@ -9,7 +9,7 @@ dynamic = ["version"]
 description = "Toolkit for decision making under uncertainty."
 readme = "README.md"
 license = "Apache-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 authors = [ { name = "Emukit Authors" } ]
 keywords = ["bayesian-optimization", "active-learning", "uncertainty", "experimental-design"]
