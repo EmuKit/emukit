@@ -19,7 +19,7 @@ class LocalPenalization(Acquisition):
     Penalization function used in the local penalization method. It is the log of the following function:
 
     .. math::
-        h(x) = \sum_i{\log\\left(\Phi\\left(\\frac{\|x - x_i\|_{2} - r_i}{s_i}\\right)\\right)}
+        h(x) = \sum_i{\log\left(\Phi\left(\frac{\|x - x_i\|_{2} - r_i}{s_i}\right)\right)}
 
     where :math:`x_i` are the points already in the batch
     """
