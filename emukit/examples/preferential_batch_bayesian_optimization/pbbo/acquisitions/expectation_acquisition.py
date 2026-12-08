@@ -403,7 +403,7 @@ class SumOfVariances(ExpectationAcquisition):
         return grad
 
     def opt_val_s(self, f: np.ndarray, y: np.ndarray, m: ComparisonGP, sqrt_nu: np.ndarray) -> np.ndarray:
-        """
+        r"""
         Computes $ \prod_{i=1, i \neq j}^q p(y_j < y_i)$ for each sample from the latent function.
 
         :param f: latent function samples of the posterior
@@ -431,7 +431,7 @@ class SumOfVariances(ExpectationAcquisition):
         w_inv: np.ndarray,
         x: np.ndarray,
     ) -> np.ndarray:
-        """
+        r"""
         Computes the gradient of $\prod_{i=1, i \neq j}^q p(y_j < y_i)$ for each sample from the latent function.
 
         :param f: latent function samples of the posterior
@@ -454,7 +454,7 @@ class SumOfVariances(ExpectationAcquisition):
         return grad
 
     def dopt_val_s_df(self, f: np.ndarray, y: np.ndarray, m: ComparisonGP, sqrt_nu: np.ndarray) -> np.ndarray:
-        """
+        r"""
         Computes the gradient of $\prod_{i=1, i \neq j}^q p(y_j < y_i)$ for each sample from the latent function with respect to the GP
 
         :param f: latent function samples of the posterior

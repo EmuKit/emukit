@@ -9,7 +9,7 @@ import numpy as np
 
 
 class Ishigami(object):
-    """
+    r"""
     Ishigami function was first introduced in 'Ishigami and T. Homma, An importance quantification
     technique in uncertainty analysis for computer 556 models, in Uncertainty Modeling and Analysis,
     1990. Proceedings., First International Symposium 557 on, IEEE, 1990, pp. 398–403'. This class
@@ -54,7 +54,7 @@ class Ishigami(object):
         }
 
     def fidelity1(self, x: np.ndarray) -> np.ndarray:
-        """
+        r"""
         Highest fidelity
 
         .. math::
@@ -65,7 +65,7 @@ class Ishigami(object):
         return np.sin(x[:, 0]) + self.a * np.sin(x[:, 1]) ** 2 + self.b * x[:, 2] ** 4 * (np.sin(x[:, 0]))
 
     def fidelity2(self, x: np.ndarray) -> np.ndarray:
-        """
+        r"""
         Low fidelity approximation
 
         .. math::
@@ -76,7 +76,7 @@ class Ishigami(object):
         return np.sin(x[:, 0]) + self.a * np.sin(x[:, 1]) + self.b * x[:, 2] ** 4 * (np.sin(x[:, 0]))
 
     def fidelity3(self, x: np.ndarray) -> np.ndarray:
-        """
+        r"""
         Low fidelity approximation
 
         .. math::
@@ -87,7 +87,7 @@ class Ishigami(object):
         return np.sin(x[:, 0]) + 0.95 * self.a * np.sin(x[:, 1]) ** 2 + self.b * x[:, 2] ** 4 * (np.sin(x[:, 0]))
 
     def fidelity4(self, x: np.ndarray) -> np.ndarray:
-        """
+        r"""
         Low fidelity approximation
 
         .. math::

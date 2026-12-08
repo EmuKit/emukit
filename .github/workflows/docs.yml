@@ -21,8 +21,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .[docs]
-          # Install pandoc for notebook conversion
-          sudo apt-get update && sudo apt-get install -y pandoc 2>&1 | tail -5
 
       - name: Build docs
         run: |

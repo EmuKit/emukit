@@ -136,7 +136,7 @@ class QuadratureKernel:
 
 
 class QuadratureProductKernel(QuadratureKernel):
-    """Abstract class for a product kernel augmented with integrability.
+    r"""Abstract class for a product kernel augmented with integrability.
 
     The product kernel is of the form :math:`k(x, x') = \sigma^2 \prod_{i=1}^d k_i(x, x')`
     where :math:`k_i(x, x')` is a univariate kernel acting on dimension :math:`i`.
@@ -240,7 +240,7 @@ class LebesgueEmbedding:
     def from_integral_bounds(
         cls, kern: IStandardKernel, integral_bounds: BoundsType, normalized: bool = False, variable_names: str = ""
     ):
-        """Create the quadrature kernel w.r.t. a Lebesgue measure from the integral bounds.
+        r"""Create the quadrature kernel w.r.t. a Lebesgue measure from the integral bounds.
 
         :param kern: Standard EmuKit kernel.
         :param integral_bounds: The integral bounds.

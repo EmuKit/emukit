@@ -49,7 +49,7 @@ class IBaseGaussianProcess(IModel, IDifferentiable):
         raise NotImplementedError
 
     def solve_linear(self, z: np.ndarray) -> np.ndarray:
-        """Solve the linear system :math:`Gx=z` for :math:`x`.
+        r"""Solve the linear system :math:`Gx=z` for :math:`x`.
 
         :math:`G` is the Gram matrix :math:`G := K(X, X) + \sigma^2 I`,
         of shape (num_dat, num_dat) and :math:`z` is a matrix of shape (num_dat, num_obs).

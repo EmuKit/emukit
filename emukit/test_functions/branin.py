@@ -11,7 +11,7 @@ from emukit.core import ContinuousParameter, ParameterSpace
 
 
 def branin_function():
-    """
+    r"""
     Two-dimensional Branin, often used as an optimization benchmark.
 
     Based on: https://www.sfu.ca/~ssurjano/branin.html
