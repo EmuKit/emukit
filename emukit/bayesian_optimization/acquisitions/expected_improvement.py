@@ -185,7 +185,7 @@ class MultipointExpectedImprovement(ExpectedImprovement):
         """
         mean, variance = self.model.predict_with_full_covariance(x)
         y_minimum = np.min(self.model.Y, axis=0).item()
-        return -self._get_acquisition(mean.flatten(), variance, y_minimum)[0]
+        return self._get_acquisition(mean.flatten(), variance, y_minimum)[0]
 
     def evaluate_with_gradients(self, x: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         """
@@ -201,7 +201,7 @@ class MultipointExpectedImprovement(ExpectedImprovement):
 
         mean_dx, variance_dx = self.model.get_joint_prediction_gradients(x)
         qei_grad = self._get_acquisition_gradient(mean, variance, mean_dx, variance_dx, y_minimum, pk, symmetric_term)
-        return -qei, -qei_grad
+        return qei, qei_grad
 
     def _get_acquisition(self, mu: np.ndarray, Sigma: np.ndarray, y_minimum: float) -> Tuple:
         """
