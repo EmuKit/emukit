@@ -89,3 +89,28 @@ def test_multipoint_expected_improvement_shapes(gpy_model, n_dims, q, fast_compu
     assert np.shape(value_with_gradients) == ()
     assert gradients.shape == (q, n_dims)
     assert np.all(np.isfinite(gradients))
+
+
+def test_acquisition_returns_positive_expected_improvement():
+    """
+    Check that the q-EI acquisition value has the same sign convention as the other
+    acquisitions: evaluate() and evaluate_with_gradients() must return the q-EI itself,
+    not its negative.
+    """
+    x_init = np.linspace(0, 1, 8)[:, None]
+    y_init = np.sin(5 * x_init)
+    model = GPyModelWrapper(GPy.models.GPRegression(x_init, y_init, normalizer=True))
+    x = np.array([[0.3], [0.7]])
+
+    acquisition = MultipointExpectedImprovement(model)
+    mean, covariance = model.predict_with_full_covariance(x)
+    y_minimum = float(np.min(model.Y))
+    expected = acquisition._get_acquisition(mean.flatten(), covariance, y_minimum)[0]
+    assert expected > 0
+
+    value = acquisition.evaluate(x)
+    assert np.isclose(value, expected)
+    assert value > 0
+
+    value_with_gradient, _ = acquisition.evaluate_with_gradients(x)
+    assert np.isclose(value_with_gradient, expected)
