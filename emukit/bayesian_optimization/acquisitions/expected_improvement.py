@@ -1,4 +1,4 @@
-# Copyright 2020-2024 The Emukit Authors. All Rights Reserved.
+# Copyright 2020-2026 The Emukit Authors. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 # Copyright 2018-2020 Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -9,6 +9,7 @@ import itertools
 from typing import Tuple, Union
 
 import numpy as np
+import scipy.special
 import scipy.stats
 
 from ...core.acquisition import Acquisition
@@ -115,6 +116,77 @@ class MeanPluginExpectedImprovement(ExpectedImprovement):
     def _get_model_predictions(self, x) -> Tuple[np.ndarray, np.ndarray]:
         """Return the likelihood-free (i.e. without observation noise) prediction from the model."""
         return self.model.predict_noiseless(x)
+
+
+class LogExpectedImprovement(ExpectedImprovement):
+    """
+    Log of expected improvement, computed in a numerically stable way.
+
+    Expected improvement itself underflows to zero far from the current best
+    point, which destroys the gradient signal an optimizer needs there.
+    Evaluating the logarithm directly keeps finite values and gradients in
+    that regime; see Ament et al., "Unexpected Improvements to Expected
+    Improvement for Bayesian Optimization" (arXiv:2310.20708).
+
+    :param model: model that is used to compute the improvement.
+    :param jitter: parameter to encourage extra exploration.
+    """
+
+    def evaluate(self, x: np.ndarray) -> np.ndarray:
+        """
+        Computes the log expected improvement.
+
+        :param x: points where the acquisition is evaluated.
+        """
+        mean, variance = self._get_model_predictions(x)
+        return self._log_ei(mean + self.jitter, np.sqrt(variance))
+
+    def evaluate_with_gradients(self, x: np.ndarray) -> Tuple:
+        """
+        Computes the log expected improvement and its derivative.
+
+        :param x: locations where the evaluation with gradients is done.
+        """
+        mean, variance = self._get_model_predictions(x)
+        standard_deviation = np.sqrt(variance)
+        log_ei = self._log_ei(mean + self.jitter, standard_deviation)
+
+        dmean_dx, dvariance_dx = self.model.get_prediction_gradients(x)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            dstandard_deviation_dx = dvariance_dx / (2 * standard_deviation)
+            u = (self._get_y_minimum() - mean - self.jitter) / standard_deviation
+            log_h = _log_standard_normal_ei(u)
+            # dEI/dx = dsigma * phi(u) - Phi(u) * dmean, divided by EI = sigma * h(u)
+            phi_over_h = np.exp(-0.5 * u**2 - 0.5 * np.log(2 * np.pi) - log_h)
+            cdf_over_h = np.exp(scipy.special.log_ndtr(u) - log_h)
+            gradient = (dstandard_deviation_dx / standard_deviation) * phi_over_h - (
+                dmean_dx / standard_deviation
+            ) * cdf_over_h
+        gradient = np.where(np.isfinite(log_ei), gradient, 0.0)
+        return log_ei, gradient
+
+    def _log_ei(self, mean: np.ndarray, standard_deviation: np.ndarray) -> np.ndarray:
+        improvement = self._get_y_minimum() - mean
+        with np.errstate(divide="ignore", invalid="ignore"):
+            u = improvement / standard_deviation
+            log_ei = np.log(standard_deviation) + _log_standard_normal_ei(u)
+            deterministic = np.where(improvement > 0, np.log(np.maximum(improvement, 0)), -np.inf)
+        return np.where(standard_deviation > 0, log_ei, deterministic)
+
+
+def _log_standard_normal_ei(u: np.ndarray) -> np.ndarray:
+    """Return log(phi(u) + u * Phi(u)), stable for very negative u."""
+    u = np.asarray(u, dtype=float)
+    result = np.empty_like(u)
+    direct = u >= -10.0
+    if np.any(direct):
+        result[direct] = np.log(scipy.stats.norm.pdf(u[direct]) + u[direct] * scipy.special.ndtr(u[direct]))
+    if np.any(~direct):
+        # phi(u) + u*Phi(u) ~ phi(u) * (1/u^2 - 3/u^4 + 15/u^6 - 105/u^8)
+        a = -u[~direct]
+        series = 1 / a**2 - 3 / a**4 + 15 / a**6 - 105 / a**8
+        result[~direct] = -0.5 * a**2 - 0.5 * np.log(2 * np.pi) + np.log(series)
+    return result
 
 
 def get_standard_normal_pdf_cdf(
