@@ -1,4 +1,4 @@
-# Copyright 2020-2024 The Emukit Authors. All Rights Reserved.
+# Copyright 2020-2026 The Emukit Authors. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 # Copyright 2018-2020 Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -274,7 +274,7 @@ class GPyMultiOutputWrapper(IModel, IDifferentiable, ICalculateVarianceReduction
         :return: (mean gradient, variance gradient)
         """
         dmean_dx, dvar_dx = self.gpy_model.predictive_gradients(X)
-        return dmean_dx[:, :-1], dvar_dx[:, :-1]
+        return dmean_dx[:, :-1, 0], dvar_dx[:, :-1]
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         """
