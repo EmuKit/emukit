@@ -1,4 +1,4 @@
-# Copyright 2020-2024 The Emukit Authors. All Rights Reserved.
+# Copyright 2020-2026 The Emukit Authors. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 # Copyright 2018-2020 Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -44,6 +44,7 @@ class IntegratedHyperParameterAcquisition(Acquisition):
         self.subsample_interval = subsample_interval
         self.step_size = step_size
         self.leapfrog_steps = leapfrog_steps
+        self._batch_parameters = None
 
         self.update_parameters()
 
@@ -59,7 +60,7 @@ class IntegratedHyperParameterAcquisition(Acquisition):
         acquisition_value = 0
         for sample in self.samples:
             self.model.fix_model_hyperparameters(sample)
-            acquisition = self.acquisition_generator(self.model)
+            acquisition = self._generate_acquisition()
             acquisition_value += acquisition.evaluate(x)
 
         return acquisition_value / self.n_samples
@@ -80,7 +81,7 @@ class IntegratedHyperParameterAcquisition(Acquisition):
 
         for sample in self.samples:
             self.model.fix_model_hyperparameters(sample)
-            acquisition = self.acquisition_generator(self.model)
+            acquisition = self._generate_acquisition()
             improvement_sample, d_improvement_dx_sample = acquisition.evaluate_with_gradients(x)
             acquisition_value += improvement_sample
             d_acquisition_dx += d_improvement_dx_sample
@@ -97,6 +98,25 @@ class IntegratedHyperParameterAcquisition(Acquisition):
         """Returns that this acquisition has gradients"""
         return self._has_gradients
 
-    def update_batches(self, x_batch, lipschitz_constant, f_min):
+    def update_batches(self, x_batch: np.ndarray, lipschitz_constant: float, f_min: float) -> None:
+        """
+        Stores the batch information of a batch acquisition such as local penalization. A new acquisition object is
+        generated for every hyper-parameter sample at evaluation time, so the batch information is applied to each of
+        these objects when they are created.
+
+        :param x_batch: (n_batch_points x n_dims) array of points already in the batch
+        :param lipschitz_constant: Lipschitz constant of the objective function
+        :param f_min: Minimum of the objective function
+        """
+        self._batch_parameters = (x_batch, lipschitz_constant, f_min)
+
+    def _generate_acquisition(self) -> Acquisition:
+        """
+        Creates the acquisition for the current model hyper-parameters and applies the stored batch information to it.
+
+        :return: Acquisition object
+        """
         acquisition = self.acquisition_generator(self.model)
-        acquisition.update_batches(x_batch, lipschitz_constant, f_min)
+        if self._batch_parameters is not None:
+            acquisition.update_batches(*self._batch_parameters)
+        return acquisition
