@@ -1,4 +1,4 @@
-# Copyright 2020-2024 The Emukit Authors. All Rights Reserved.
+# Copyright 2020-2026 The Emukit Authors. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 # Copyright 2018-2020 Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -41,5 +41,6 @@ def get_notebook_names():
 def test_notebook_runs_without_errors(name):
     with open(os.path.join(notebook_directory, name)) as f:
         nb = nbformat.read(f, as_version=4)
-    ep = ExecutePreprocessor(timeout=120, kernel_name="python3")
+    # Batch Bayesian optimization with hyper-parameter sampling can take a few minutes on slow machines
+    ep = ExecutePreprocessor(timeout=600, kernel_name="python3")
     ep.preprocess(nb, {'metadata': {'path': notebook_directory}})

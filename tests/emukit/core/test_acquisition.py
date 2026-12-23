@@ -1,4 +1,4 @@
-# Copyright 2020-2024 The Emukit Authors. All Rights Reserved.
+# Copyright 2020-2026 The Emukit Authors. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 # Copyright 2018-2020 Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -104,3 +104,36 @@ def test_integrated_acquisition_gradients():
     mock_acquisition.has_gradients = True
     acq = IntegratedHyperParameterAcquisition(mock_model, mock_acquisition_generator)
     assert acq.has_gradients == True
+
+
+def test_integrated_acquisition_update_batches():
+    """
+    Check that the arguments given to IntegratedHyperParameterAcquisition.update_batches are applied to the
+    acquisition objects that are created when the integrated acquisition is evaluated
+    """
+    mock_model = mock.create_autospec(IPriorHyperparameters)
+    mock_model.generate_hyperparameters_samples.return_value = [None, None]
+    acquisitions = []
+
+    def acquisition_generator(model):
+        acquisition = mock.MagicMock()
+        acquisition.evaluate.return_value = np.ones((1, 1))
+        acquisition.evaluate_with_gradients.return_value = (np.ones((1, 1)), np.ones((1, 1)))
+        acquisitions.append(acquisition)
+        return acquisition
+
+    acq = IntegratedHyperParameterAcquisition(mock_model, acquisition_generator, n_samples=2)
+    x_batch = np.zeros((1, 1))
+    acq.update_batches(x_batch, 1.0, 0.5)
+
+    acquisitions.clear()
+    acq.evaluate(np.zeros((1, 1)))
+    assert len(acquisitions) == 2
+    for acquisition in acquisitions:
+        acquisition.update_batches.assert_called_once_with(x_batch, 1.0, 0.5)
+
+    acquisitions.clear()
+    acq.evaluate_with_gradients(np.zeros((1, 1)))
+    assert len(acquisitions) == 2
+    for acquisition in acquisitions:
+        acquisition.update_batches.assert_called_once_with(x_batch, 1.0, 0.5)
