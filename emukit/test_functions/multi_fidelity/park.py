@@ -1,4 +1,4 @@
-# Copyright 2020-2024 The Emukit Authors. All Rights Reserved.
+# Copyright 2020-2027 The Emukit Authors. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 # Copyright 2018-2020 Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -42,7 +42,7 @@ def multi_fidelity_park_function() -> Tuple[MultiSourceFunctionWrapper, Paramete
         x3 = x[:, 2]
         x4 = x[:, 3]
 
-        tmp = 1 + (x2 + x3) * (x4 / x1**2)
+        tmp = 1 + (x2 + x3**2) * (x4 / x1**2)
         return ((x1 / 2) * (np.sqrt(tmp) - 1) + (x1 + 3 * x4) * np.exp(1 + np.sin(x3)))[:, None]
 
     def park_low(x):

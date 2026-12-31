@@ -1,10 +1,11 @@
-# Copyright 2020-2024 The Emukit Authors. All Rights Reserved.
+# Copyright 2020-2027 The Emukit Authors. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 # Copyright 2018-2020 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 
+import numpy as np
 import pytest
 
 from emukit.core.initial_designs import RandomDesign
@@ -54,3 +55,11 @@ def test_multi_fidelity_function_shapes(fcn):
     # Also check shape when calling each fidelity function individually
     for f in fcn.f:
         assert f(samples[:, :-1]).shape == (n_points, 1)
+
+
+def test_park_high_fidelity_value():
+    # Value of f(x) = x1 / 2 * (sqrt(1 + (x2 + x3^2) * x4 / x1^2) - 1) + (x1 + 3 * x4) * exp(1 + sin(x3))
+    # at x = (0.3, 0.6, 0.8, 0.4), see https://www.sfu.ca/~ssurjano/park91a.html
+    fcn, _ = multi_fidelity_park_function()
+    high = fcn.f[1]
+    assert np.isclose(high(np.array([[0.3, 0.6, 0.8, 0.4]])), 8.587427654325507)
